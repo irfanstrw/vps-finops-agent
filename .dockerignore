@@ -1,0 +1,13 @@
+.git
+.vscode
+.vercel
+.ui-shots
+node_modules
+data
+tools
+tmp-*
+*.docx
+*.md
+.env*
+docker-compose.yml
+Caddyfile

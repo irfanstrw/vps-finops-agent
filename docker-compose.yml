@@ -1,0 +1,32 @@
+# Jalankan: docker compose up -d --build
+# Caddy menerima port 80/443 dan memasang HTTPS otomatis, lalu meneruskan ke aplikasi di jaringan internal.
+# Aplikasi lain nanti cukup ditambah sebagai service baru dan satu blok di Caddyfile.
+services:
+  finops:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - finops-data:/app/data
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Isi DOMAIN di file .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - finops
+
+volumes:
+  finops-data:
+  caddy-data:
+  caddy-config:

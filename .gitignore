@@ -3,6 +3,7 @@ data/
 tools/
 .vercel/
 .env*
+!.env.example
 *.backup.docx
 .ui-shots/
 *.backup2.docx
