@@ -107,15 +107,22 @@ function fromLocalProxy(req) {
   const a = req.socket?.remoteAddress || '';
   return a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1';
 }
+// TRUST_PROXY=1: aplikasi hanya bisa dijangkau lewat reverse proxy di jaringan internal (Docker + Caddy),
+// jadi header dari proxy itu dipercaya. Yang dipakai entri terakhir X-Forwarded-For, yaitu IP yang ditulis
+// proxy terdekat; header lain dari pengunjung (misalnya cf-connecting-ip) diabaikan karena bisa dipalsukan.
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 function clientIp(req) {
-  if (fromLocalProxy(req)) {
+  if (TRUST_PROXY) {
+    const h = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
+    if (h) return h;
+  } else if (fromLocalProxy(req)) {
     const h = req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
     if (h) return h;
   }
   return req.socket?.remoteAddress || 'unknown';
 }
 function isHttps(req) {
-  return fromLocalProxy(req) && req.headers['x-forwarded-proto'] === 'https';
+  return (TRUST_PROXY || fromLocalProxy(req)) && req.headers['x-forwarded-proto'] === 'https';
 }
 
 // ---------- views ----------
